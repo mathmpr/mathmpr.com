@@ -22,7 +22,7 @@ return [
         'intro_experience' => 'My background includes full stack development, systems architecture, integrations with financial platforms, third-party services and highly complex environments, with strong involvement in technical analysis, solution design and the evolution of products in production.',
         'intro_interest' => 'I also explore areas beyond traditional web development, including automation, embedded systems and integration between software and hardware, which has broadened my view of engineering and problem solving.',
         'intro_education' => 'I graduated in software development from the Federal Institute of Parana and enjoy working on projects that require technical depth, autonomy and the ability to turn complex problems into simple, reliable solutions.',
-        'contact' => 'matheusprador@gmail.com',
+        'contact' => 'matheus@mathmpr.com',
     ],
     'single' => [
         'title' => 'Single',

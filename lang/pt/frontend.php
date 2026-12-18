@@ -22,7 +22,7 @@ return [
         'intro_experience' => 'Minha trajetória passa por desenvolvimento full stack, arquitetura de sistemas, integrações com plataformas financeiras, serviços de terceiros e ambientes de alta complexidade, sempre com forte atuação na análise técnica, definição de soluções e evolução de produtos em produção.',
         'intro_interest' => 'Também exploro áreas além do desenvolvimento web tradicional, incluindo automação, sistemas embarcados e integração entre software e hardware, o que ampliou minha visão sobre engenharia e resolução de problemas.',
         'intro_education' => 'Sou formado na área de desenvolvimento de software pelo Instituto Federal do Paraná e gosto de trabalhar em projetos que exigem profundidade técnica, autonomia e capacidade de transformar problemas complexos em soluções simples e confiáveis.',
-        'contact' => 'matheusprador@gmail.com',
+        'contact' => 'matheus@mathmpr.com',
     ],
     'single' => [
         'title' => 'Single',

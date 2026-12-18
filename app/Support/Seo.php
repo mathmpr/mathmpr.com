@@ -19,7 +19,7 @@ final class Seo
             '@type' => 'Person', '@id' => self::url('#person'),
             'name' => 'Matheus Prado Rodrigues', 'alternateName' => 'mathmpr',
             'url' => self::url(), 'image' => self::url('images/mathmpr.jpg'),
-            'jobTitle' => trans('profile.role'), 'email' => 'mailto:matheusprador@gmail.com',
+            'jobTitle' => trans('profile.role'), 'email' => 'mailto:matheus@mathmpr.com',
             'homeLocation' => ['@type' => 'Place', 'name' => 'Londrina, Paraná, Brazil'],
             'sameAs' => ['https://github.com/mathmpr', 'https://www.linkedin.com/in/mathmpr/', 'https://instagram.com/mathmpr/'],
             'worksFor' => ['@type' => 'Organization', '@id' => 'https://dolomiti.dev/#organization', 'name' => 'Dolomiti Dev', 'url' => 'https://dolomiti.dev/'],

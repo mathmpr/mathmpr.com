@@ -5,7 +5,7 @@
             <p class="profile-hero__intro">{{ trans('profile.intro') }}</p>
             <p>{{ trans('profile.summary') }}</p>
             <div class="profile-actions">
-                <a class="profile-button" href="mailto:matheusprador@gmail.com">{{ trans('profile.contact') }}</a>
+                <a class="profile-button" href="mailto:matheus@mathmpr.com">{{ trans('profile.contact') }}</a>
                 <a href="#projects">{{ trans('profile.work_link') }} <span aria-hidden="true">↗</span></a>
             </div>
             <p class="profile-location">{{ trans('profile.location') }}</p>
@@ -57,7 +57,7 @@
     <section class="container profile-contact">
         <h2>{{ trans('profile.closing_title') }}</h2>
         <p>{{ trans('profile.closing_text') }}</p>
-        <a class="profile-email" href="mailto:matheusprador@gmail.com">matheusprador@gmail.com</a>
+        <a class="profile-email" href="mailto:matheus@mathmpr.com">matheus@mathmpr.com</a>
         <div class="profile-social"><a href="https://github.com/mathmpr">GitHub</a><a href="https://www.linkedin.com/in/mathmpr/">LinkedIn</a><a href="https://instagram.com/mathmpr/">Instagram</a></div>
     </section>
 </div>
