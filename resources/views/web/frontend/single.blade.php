@@ -4,27 +4,14 @@
 
 @section('head')
     @php
-        $siteUrl = request()->getSchemeAndHttpHost();
-
-        if (request()->getHost() === 'nginx') {
-            $siteUrl = rtrim(config('app.url'), '/');
-        }
+        $siteUrl = \App\Support\Seo::ORIGIN;
 
         $canonicalUrl = $siteUrl . '/' . $lang . '/' . $node->slug;
         $description = $node->description ?: \Illuminate\Support\Str::limit(trim(strip_tags($contentHtml)), 160, '');
         $ogLocale = ['pt' => 'pt_BR', 'en' => 'en_US', 'es' => 'es_ES'][$lang] ?? $lang;
         $image = $node->cover_image ?: '/images/mathmpr.jpg';
         $imageUrl = \Illuminate\Support\Str::startsWith($image, ['http://', 'https://']) ? $image : $siteUrl . $image;
-        $availableLocales = config('app.available_locales');
-        $alternateUrls = [];
-
-        foreach ($availableLocales as $locale) {
-            $translatedSlug = $node->getLangValue('slug', $locale);
-
-            if ($translatedSlug) {
-                $alternateUrls[$locale] = $siteUrl . '/' . $locale . '/' . $translatedSlug;
-            }
-        }
+        $alternateUrls = \App\Support\Seo::articleUrls($node);
 
         $articleSchema = [
             '@context' => 'https://schema.org',
@@ -41,11 +28,13 @@
             'inLanguage' => $lang,
             'author' => [
                 '@type' => 'Person',
+                '@id' => $siteUrl.'/#person',
                 'name' => trans('frontend.single.author_name'),
                 'url' => $siteUrl,
             ],
             'publisher' => [
                 '@type' => 'Person',
+                '@id' => $siteUrl.'/#person',
                 'name' => trans('frontend.single.author_name'),
             ],
         ];
@@ -76,7 +65,7 @@
     <meta name="twitter:description" content="{{ $description }}">
     <meta name="twitter:image" content="{{ $imageUrl }}">
     <script type="application/ld+json">
-        {!! json_encode($articleSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        {!! json_encode($articleSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
     </script>
     <link rel="stylesheet" href="/css/frontend.css">
     <link rel="stylesheet" href="/css/frontend/single.css">
@@ -97,7 +86,7 @@
         <article>
             <h1>{{ $node->title }}</h1>
             <div class="after_head">
-                <span>{!! trans('frontend.single.meta', ['date' => optional($node->created_at)->format('d/m/Y'), 'author' => '<a href="#">mathmpr</a>']) !!}</span>
+                <span>{!! trans('frontend.single.meta', ['date' => optional($node->created_at)->format('d/m/Y'), 'author' => '<a href="/'.$lang.'">Matheus Prado Rodrigues</a>']) !!}</span>
             </div>
 
             @if($node->cover_image)
@@ -131,21 +120,21 @@
                     <div class="col-lg-6">
                         <h3>{{ trans('frontend.single.author_name') }}</h3>
                         <p>
-                            {{ trans('frontend.single.author_bio') }}
+                            {{ trans('profile.summary') }}
                         </p>
                         <ul>
                             <li>
-                                <a href="https://www.linkedin.com/in/mathmpr/" target="_blank">
+                                <a aria-label="LinkedIn" href="https://www.linkedin.com/in/mathmpr/" target="_blank" rel="noopener noreferrer">
                                     <i class="fa-brands fa-linkedin-in"></i>
                                 </a>
                             </li>
                             <li>
-                                <a href="https://github.com/mathmpr" target="_blank">
+                                <a aria-label="GitHub" href="https://github.com/mathmpr" target="_blank" rel="noopener noreferrer">
                                     <i class="fa-brands fa-github-alt"></i>
                                 </a>
                             </li>
                             <li>
-                                <a href="https://instagram.com/mathmpr/" target="_blank">
+                                <a aria-label="Instagram" href="https://instagram.com/mathmpr/" target="_blank" rel="noopener noreferrer">
                                     <i class="fa-brands fa-instagram"></i>
                                 </a>
                             </li>

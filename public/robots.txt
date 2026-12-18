@@ -1,2 +1,9 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /api/
+Disallow: /*/dashboard
+Disallow: /*/logout
+Disallow: /*/login
+Disallow: /*/unauthorized
+
+Sitemap: https://mathmpr.com/sitemap.xml

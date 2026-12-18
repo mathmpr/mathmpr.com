@@ -9,16 +9,14 @@ class DeepController extends Controller
 {
     public function view()
     {
-        $posts = Node::latest()
-            ->limit(40)
-            ->get()
-            ->filter(fn (Node $node) => $node->title && $node->slug)
-            ->take(14)
-            ->values();
+        $pagination = Node::withCompleteTranslation(app()->getLocale())
+            ->latest()->orderByDesc('id')->paginate(14);
+
+        abort_if($pagination->currentPage() > $pagination->lastPage(), 404);
 
         return Controller::autoDiscoverView('home', [
-            'posts' => $posts,
-            'pageTitle' => trans('frontend.nav.about') . ' | ' . trans('frontend.site.title'),
+            'posts' => $pagination->getCollection(),
+            'pagination' => $pagination,
         ]);
     }
 }

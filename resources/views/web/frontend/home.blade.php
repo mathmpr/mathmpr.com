@@ -1,101 +1,43 @@
 @extends('web.frontend.dom')
 
-@section('title') {{ $pageTitle ?? trans('frontend.site.title') }} @endsection
+@section('title'){{ request()->segment(2) === 'deep' ? trans('profile.blog_title').' | Matheus Prado Rodrigues'.(isset($pagination) && $pagination->currentPage() > 1 ? ' · '.trans('profile.page').' '.$pagination->currentPage() : '') : trans('profile.title') }}@endsection
 
 @section('head')
     @php
-        $siteUrl = request()->getSchemeAndHttpHost();
-
-        if (request()->getHost() === 'nginx') {
-            $siteUrl = rtrim(config('app.url'), '/');
-        }
-
+        $siteUrl = \App\Support\Seo::ORIGIN;
         $isDeepPage = request()->segment(2) === 'deep';
-        $pagePath = $isDeepPage ? '/deep' : '';
-        $canonicalUrl = $siteUrl . '/' . $lang . $pagePath;
-        $description = $isDeepPage ? trans('frontend.site.description') : trans('frontend.home.intro_description');
-        $title = $pageTitle ?? trans('frontend.site.title');
-        $ogLocale = ['pt' => 'pt_BR', 'en' => 'en_US', 'es' => 'es_ES'][$lang] ?? $lang;
-        $mainImage = optional($posts->first())->cover_image ?: '/images/mathmpr.jpg';
-        $defaultImage = \Illuminate\Support\Str::startsWith($mainImage, ['http://', 'https://'])
-            ? $mainImage
-            : $siteUrl . $mainImage;
-        $availableLocales = config('app.available_locales');
-        $structuredPosts = $posts->map(function ($post, $index) use ($siteUrl, $lang) {
-            return [
-                '@type' => 'ListItem',
-                'position' => $index + 1,
-                'url' => $siteUrl . '/' . $lang . '/' . $post->slug,
-                'name' => $post->title,
-            ];
-        })->values();
-        $structuredData = $isDeepPage ? [
+        $page = isset($pagination) ? $pagination->currentPage() : 1;
+        $pagePath = $isDeepPage ? '/deep'.($page > 1 ? '?page='.$page : '') : '';
+        $canonicalUrl = $siteUrl.'/'.$lang.$pagePath;
+        $title = $isDeepPage ? trans('profile.blog_title').' | Matheus Prado Rodrigues' : trans('profile.title');
+        $title .= $page > 1 ? ' · '.trans('profile.page').' '.$page : '';
+        $description = trans($isDeepPage ? 'profile.blog_description' : 'profile.description');
+        $defaultImage = $siteUrl.'/images/mathmpr.jpg';
+        $alternateUrls = collect(config('app.available_locales'))->mapWithKeys(fn ($locale) => [$locale => $siteUrl.'/'.$locale.$pagePath])->all();
+        if ($page > 1) $alternateUrls = [$lang => $canonicalUrl];
+        $person = \App\Support\Seo::person();
+        $structuredData = [
             '@context' => 'https://schema.org',
             '@graph' => [
-                [
-                    '@type' => 'WebSite',
-                    '@id' => $siteUrl . '/#website',
-                    'url' => $siteUrl,
-                    'name' => trans('frontend.site.title'),
-                    'description' => $description,
-                    'inLanguage' => $lang,
-                ],
-                [
-                    '@type' => 'Blog',
-                    '@id' => $canonicalUrl . '#blog',
-                    'url' => $canonicalUrl,
-                    'name' => trans('frontend.site.title'),
-                    'description' => $description,
-                    'inLanguage' => $lang,
-                    'isPartOf' => ['@id' => $siteUrl . '/#website'],
-                    'blogPost' => $structuredPosts,
-                ],
-            ],
-        ] : [
-            '@context' => 'https://schema.org',
-            '@type' => 'ProfilePage',
-            'url' => $canonicalUrl,
-            'name' => $title,
-            'description' => $description,
-            'inLanguage' => $lang,
-            'mainEntity' => [
-                '@type' => 'Person',
-                'name' => trans('frontend.single.author_name'),
-                'email' => 'mailto:matheusprador@gmail.com',
-                'jobTitle' => trans('frontend.home.job_title'),
-                'url' => $siteUrl . '/' . $lang,
+                $person,
+                ['@type' => 'SoftwareApplication', '@id' => 'https://entryhub.app/#software', 'name' => 'EntryHub', 'url' => 'https://entryhub.app/', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web'],
+                ['@type' => 'Organization', '@id' => 'https://dolomiti.dev/#organization', 'name' => 'Dolomiti Dev', 'url' => 'https://dolomiti.dev/', 'founder' => ['@id' => $siteUrl.'/#person']],
+                ['@type' => 'WebSite', '@id' => $siteUrl.'/#website', 'url' => $siteUrl.'/', 'name' => 'Matheus Prado Rodrigues', 'publisher' => ['@id' => $siteUrl.'/#person']],
+                ['@type' => $isDeepPage ? 'CollectionPage' : 'ProfilePage', '@id' => $canonicalUrl.'#webpage', 'url' => $canonicalUrl, 'name' => $title, 'description' => $description, 'inLanguage' => $lang, 'isPartOf' => ['@id' => $siteUrl.'/#website'], 'mainEntity' => $isDeepPage ? ['@type' => 'Blog', 'name' => trans('profile.blog_title'), 'url' => $canonicalUrl, 'author' => ['@id' => $siteUrl.'/#person']] : ['@id' => $siteUrl.'/#person']],
             ],
         ];
     @endphp
-    <meta name="description" content="{{ $description }}">
-    <meta name="author" content="{{ trans('frontend.single.author_name') }}">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="{{ $canonicalUrl }}">
-    <link rel="preload" as="image" href="{{ $defaultImage }}" fetchpriority="high">
-    @foreach($availableLocales as $locale)
-        <link rel="alternate" hreflang="{{ $locale }}" href="{{ $siteUrl }}/{{ $locale }}{{ $pagePath }}">
-    @endforeach
-    <link rel="alternate" hreflang="x-default" href="{{ $siteUrl }}/pt{{ $pagePath }}">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="{{ trans('frontend.site.title') }}">
-    <meta property="og:locale" content="{{ $ogLocale }}">
-    <meta property="og:title" content="{{ $title }}">
-    <meta property="og:description" content="{{ $description }}">
-    <meta property="og:url" content="{{ $canonicalUrl }}">
-    <meta property="og:image" content="{{ $defaultImage }}">
-    <meta property="og:image:alt" content="{{ trans('frontend.site.title') }}">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $title }}">
-    <meta name="twitter:description" content="{{ $description }}">
-    <meta name="twitter:image" content="{{ $defaultImage }}">
-    <script type="application/ld+json">
-        {!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
-    </script>
+    @include('web.frontend.common.seo', ['imageUrl' => $defaultImage, 'type' => 'website'])
+    <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <link rel="stylesheet" href="/css/frontend.css">
     <link rel="stylesheet" href="/css/frontend/home.css">
 @endsection
 
 @section('main')
+    @if(!$isDeepPage)
+        @include('web.frontend.profile')
+    @else
+        <div class="container blog-intro"><h1>{{ trans('profile.blog_title') }}</h1><p>{{ trans('profile.blog_description') }}</p></div>
     @if($posts->isNotEmpty())
         @php
             $post = fn (int $index) => $posts->get($index);
@@ -136,19 +78,15 @@
                 @endif
             </div>
         </div>
+        @if(isset($pagination) && $pagination->hasPages())
+            <nav class="container blog-pagination" aria-label="{{ trans('profile.pages') }}">
+                @if($pagination->previousPageUrl())<a rel="prev" href="{{ $pagination->currentPage() === 2 ? '/'.$lang.'/deep' : $pagination->previousPageUrl() }}">{{ trans('profile.previous') }}</a>@endif
+                <span>{{ trans('profile.page') }} {{ $pagination->currentPage() }} / {{ $pagination->lastPage() }}</span>
+                @if($pagination->nextPageUrl())<a rel="next" href="{{ $pagination->nextPageUrl() }}">{{ trans('profile.next') }}</a>@endif
+            </nav>
+        @endif
     @else
-        <div class="container home-intro">
-            <div class="home-intro__content">
-                <p class="home-intro__eyebrow">{{ trans('frontend.home.eyebrow') }}</p>
-                <h1>{{ trans('frontend.home.intro_title') }}</h1>
-                <p>{{ trans('frontend.home.intro_software') }}</p>
-                <p>{{ trans('frontend.home.intro_experience') }}</p>
-                <p>{{ trans('frontend.home.intro_interest') }}</p>
-                <p>{{ trans('frontend.home.intro_education') }}</p>
-                <p class="home-intro__contact">
-                    <a href="mailto:matheusprador@gmail.com">{{ trans('frontend.home.contact') }}</a>
-                </p>
-            </div>
-        </div>
+        <div class="container blog-empty"><p>{{ trans('profile.blog_empty') }}</p><a href="/{{ $lang }}">{{ trans('frontend.nav.home') }}</a></div>
+    @endif
     @endif
 @overwrite

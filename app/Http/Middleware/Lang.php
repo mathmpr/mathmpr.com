@@ -5,50 +5,42 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
-use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
+use Illuminate\Support\Facades\View;
 
 class Lang
 {
-    /**
-     * @param Request $request
-     * @return Application|RedirectResponse|Request|Redirector
-     */
     public static function commonHandle(Request &$request)
     {
-        $lang = null;
-        $urlLang = $request->url();
-        $urlLang = explode('//', $urlLang);
-        $urlLang = explode('/', end($urlLang));
-        $isApiCall = false;
-        $key = 1;
-        if (count($urlLang) > $key && $urlLang[$key] === 'api') {
-            $key++;
-            $isApiCall = true;
-        }
-        if (count($urlLang) > $key && in_array($urlLang[$key], config('app.available_locales'))) {
-            $lang = $urlLang[$key];
-        }
-        if (!$lang) {
-            $lang = App::getLocale();
-            array_shift($urlLang);
-            if ($isApiCall) {
-                array_shift($urlLang);
+        $segments = $request->segments();
+        $api = ($segments[0] ?? '') === 'api';
+        $locale = $segments[$api ? 1 : 0] ?? null;
+        if (!in_array($locale, config('app.available_locales'), true)) {
+            if ($api) {
+                array_shift($segments);
             }
-            return redirect('/'
-                . ($isApiCall ? 'api/' : '')
-                . join('/', array_merge([$lang], $urlLang)));
+            $path = '/'.($api ? 'api/' : '').'pt'.($segments ? '/'.implode('/', $segments) : '');
+            return new \Illuminate\Http\RedirectResponse($path.($request->getQueryString() ? '?'.$request->getQueryString() : ''), $request->isMethodSafe() ? 301 : 307);
         }
+        App::setLocale($locale);
+        \App\Utils\Lang::$lang = $locale;
+        View::share('lang', $locale);
+        View::share('translations', \App\Utils\Lang::getTranslations());
         return $request;
     }
 
-    public function handle(Request &$request, Closure $next)
+    public function handle(Request $request, Closure $next)
     {
-        $request = Lang::commonHandle($request);
-        if (get_class($request) != Request::class) {
-            return $request;
+        if ($request->is('sitemap.xml', 'robots.txt')) {
+            return $next($request);
         }
-        return $next($request);
+        $localized = self::commonHandle($request);
+        if (!$localized instanceof Request) {
+            return $localized;
+        }
+        $response = $next($request);
+        if ($request->is('*/login', '*/dashboard', '*/dashboard/*', '*/logout', '*/unauthorized')) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
+        return $response;
     }
 }

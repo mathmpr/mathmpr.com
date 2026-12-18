@@ -14,3 +14,10 @@ body, html, a {
     outline: none;
     box-shadow: none;
 }
+:root { --fs:16px; }
+body { color:var(--text-color); }
+a,button,select { touch-action:manipulation; }
+a:focus-visible,button:focus-visible,select:focus-visible { outline:3px solid #347c71; outline-offset:5px; }
+::selection { background:#dfb65c; color:#202c29; }
+.error-page { min-height:50vh; padding:70px 12px; }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }

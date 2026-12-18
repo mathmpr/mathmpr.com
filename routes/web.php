@@ -16,7 +16,9 @@ use App\Http\Controllers\FallbackController;
 |
 */
 
-Route::prefix('{lang?}')->group(function () {
+Route::get('/sitemap.xml', \App\Http\Controllers\Web\Frontend\SitemapController::class);
+
+Route::prefix('{lang?}')->where(['lang' => 'pt|en|es'])->group(function () {
     require __DIR__ . '/backend.php';
     require __DIR__ . '/frontend.php';
     require __DIR__ . '/commons.php';

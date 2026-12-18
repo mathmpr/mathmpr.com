@@ -340,8 +340,31 @@ http://127.0.0.1:8000/pt/dashboard/nodes/create
 
 ## Observacoes de estado
 
-- A home e a pagina single ainda usam conteudo estatico/placeholder.
+- A home apresenta o perfil pessoal; o blog e os artigos usam os registros existentes do banco.
 - O backend de posts esta parcialmente implementado.
 - O editor drag and drop usa jQuery UI e salva blocos pela API.
-- O suporte a i18n existe, mas ainda merece revisao antes de virar base final.
+- O perfil e a navegação pública estão disponíveis em português, inglês e espanhol. Artigos anunciam apenas traduções completas.
 - O Docker esta configurado para desenvolvimento com nginx, PHP-FPM e MySQL.
+
+### Perfil público e SEO
+
+O perfil em `/pt`, `/en` e `/es` usa textos em `lang/*/profile.php`. A fotografia
+original continua em `resources/assets/images/mathmpr.jpg`. O blog permanece em
+`/{idioma}/deep` e os endereços dos artigos continuam em `/{idioma}/{slug}`.
+
+A origem canônica é `https://mathmpr.com`, definida em `app/Support/Seo.php`.
+`/sitemap.xml` inclui os perfis, os índices do blog e as traduções completas dos
+artigos existentes. O arquivo `public/robots.txt` anuncia esse sitemap. As páginas
+do arquivo são paginadas; páginas inexistentes retornam HTTP 404. Traduções sem
+título, slug ou conteúdo não são anunciadas como páginas publicadas.
+
+Validação local:
+
+```bash
+vendor/bin/phpunit
+npm run production
+```
+
+Os testes forçam SQLite em memória, removem a URL de conexão herdada e não usam o
+banco da aplicação. Nenhuma migração adicional é necessária para o perfil ou o
+SEO. A imagem de produção já compila os assets com `npm run production`.

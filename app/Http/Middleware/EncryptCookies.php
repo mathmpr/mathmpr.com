@@ -12,6 +12,6 @@ class EncryptCookies extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        //
+        'skin', // Browser-written display preference; never used for authorization.
     ];
 }

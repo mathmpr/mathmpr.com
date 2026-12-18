@@ -6,20 +6,12 @@ require('owl.carousel');
 
 let domReady = () => {
 
-    document.querySelector('#readable').addEventListener('click', (event) => {
-        if (event.target.classList.contains('fa-moon')) {
-            Cookies.remove('skin');
-            Cookies.set("skin", "dark");
-            event.target.classList.remove('fa-moon');
-            event.target.classList.add('fa-sun');
-            document.querySelector('body').classList.add('dark');
-        } else {
-            Cookies.remove('skin');
-            Cookies.set("skin", "default");
-            event.target.classList.remove('fa-sun');
-            event.target.classList.add('fa-moon');
-            document.querySelector('body').classList.remove('dark');
-        }
+    const themeButton = document.querySelector('#readable');
+    themeButton?.addEventListener('click', () => {
+        const dark = document.body.classList.toggle('dark');
+        Cookies.set('skin', dark ? 'dark' : 'default');
+        themeButton.setAttribute('aria-pressed', String(dark));
+        themeButton.querySelector('i').className = 'fa-solid ' + (dark ? 'fa-sun' : 'fa-moon');
     });
 
     const languageSwitcher = document.querySelector('.frontend-language-switcher');
@@ -28,16 +20,6 @@ let domReady = () => {
             window.location.href = event.target.value;
         });
     }
-
-    document.querySelector('#header .col span:last-child').addEventListener('click', (event) => {
-        event.target.previousElementSibling.classList.toggle('show');
-        if (event.target.previousElementSibling.classList.contains('show')) {
-            document.querySelector('main').style.position = 'fixed';
-            document.querySelector('main').style.width = '100%';
-        } else {
-            document.querySelector('main').style.position = 'relative';
-        }
-    });
 
     let resizeCard = () => {
         document.querySelectorAll('.home img + a').forEach((element) => {

@@ -36,7 +36,7 @@ class Lang
         if (self::$lang) {
             return self::$lang;
         }
-        $lang = config('app.config');
+        $lang = config('app.locale');
         $request = request();
         if ($browserLanguage = $request->headers->get('accept-language')) {
             $lang = explode(',', $browserLanguage);
@@ -53,8 +53,9 @@ class Lang
         if (count($urlLang) > $key && in_array($urlLang[$key], config('app.available_locales'))) {
             $lang = $urlLang[$key];
         }
+        $lang = in_array($lang, config('app.available_locales'), true) ? $lang : config('app.fallback_locale');
         self::$lang = $lang;
-        return $lang ?? config('app.fallback_locale');
+        return $lang;
     }
 
     public static function getTranslations(): array

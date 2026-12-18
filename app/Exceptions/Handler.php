@@ -34,6 +34,12 @@ class Handler extends ExceptionHandler
      */
     public function register()
     {
+        $this->renderable(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, $request) {
+            if (!$request->expectsJson()) {
+                return response()->view('web.404', [], 404)->header('X-Robots-Tag', 'noindex, follow');
+            }
+        });
+
         $this->reportable(function (Throwable $e) {
             //
         });

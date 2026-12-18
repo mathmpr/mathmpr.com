@@ -17,11 +17,11 @@ class NodeController extends Controller
     {
         $node = $this->findNodeBySlug($slug);
 
-        if (!$node) {
+        if (!$node || !$node->title || !$node->content) {
             abort(404);
         }
 
-        $similar = Node::latest()
+        $similar = Node::withCompleteTranslation(app()->getLocale())->latest()
             ->where('id', '!=', $node->id)
             ->limit(8)
             ->get()

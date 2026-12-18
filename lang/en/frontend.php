@@ -7,7 +7,7 @@ return [
         'footer' => '© 2022 Mathmpr. None of the rights reserved.',
     ],
     'nav' => [
-        'home' => 'Home',
+        'home' => 'About me',
         'about' => 'Go deeper',
         'language' => 'Language',
     ],

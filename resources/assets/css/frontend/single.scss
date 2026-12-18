@@ -385,3 +385,12 @@ footer {
         background-color: var(--dark-main-bg);
     }
 }
+// Keep the full author name readable when the metadata wraps on small screens.
+main article .after_head span { display:inline-block; max-width:100%; padding:4px 20px; }
+.post-content ul { list-style:disc; padding-left:1.5rem; }
+.post-content ol { list-style:decimal; padding-left:1.5rem; }
+.post-content li { display:list-item; }
+.post-content ul > li { list-style-type:disc; }
+.post-content ol > li { list-style-type:decimal; }
+main .container .article-end .author .about li a { color:#53665f; }
+.dark main .container .article-end .author .about li a { color:#c0cabe; }
