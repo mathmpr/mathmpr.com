@@ -368,3 +368,7 @@ npm run production
 Os testes forçam SQLite em memória, removem a URL de conexão herdada e não usam o
 banco da aplicação. Nenhuma migração adicional é necessária para o perfil ou o
 SEO. A imagem de produção já compila os assets com `npm run production`.
+
+O teste do template XML também compila o sitemap em um processo PHP com
+`short_open_tag=1`, configuração usada em produção. A abertura XML é emitida por
+concatenação para que o compilador Blade não a interprete como uma tag PHP curta.
