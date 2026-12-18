@@ -352,6 +352,11 @@ O perfil em `/pt`, `/en` e `/es` usa textos em `lang/*/profile.php`. A fotografi
 original continua em `resources/assets/images/mathmpr.jpg`. O blog permanece em
 `/{idioma}/deep` e os endereços dos artigos continuam em `/{idioma}/{slug}`.
 
+O site pessoal preserva sua própria paleta em `common/skins/default.scss` e
+`common/skins/dark.scss`: branco, cinza, carvão e seus acentos originais. Não
+importar as cores da Dolomiti. A fotografia tem 240 px no desktop e 180 px no
+celular; o texto de apresentação é o foco da abertura.
+
 A origem canônica é `https://mathmpr.com`, definida em `app/Support/Seo.php`.
 `/sitemap.xml` inclui os perfis, os índices do blog e as traduções completas dos
 artigos existentes. O arquivo `public/robots.txt` anuncia esse sitemap. As páginas

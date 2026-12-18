@@ -73,11 +73,15 @@
 
 @section('scripts')
     <script class="on-ready">
-        $('.owl-carousel').owlCarousel({
+        const relatedArticles = $('.similar .owl-carousel').owlCarousel({
             items: 2,
             margin: 20,
+            nav: true,
+            dots: false,
             loop: true
         });
+        relatedArticles.find('.owl-prev').removeAttr('role').attr('aria-label', {{ Illuminate\Support\Js::from(trans('profile.previous')) }});
+        relatedArticles.find('.owl-next').removeAttr('role').attr('aria-label', {{ Illuminate\Support\Js::from(trans('profile.next')) }});
     </script>
 @endsection
 

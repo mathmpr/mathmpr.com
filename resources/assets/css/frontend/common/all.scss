@@ -17,7 +17,9 @@ body, html, a {
 :root { --fs:16px; }
 body { color:var(--text-color); }
 a,button,select { touch-action:manipulation; }
-a:focus-visible,button:focus-visible,select:focus-visible { outline:3px solid #347c71; outline-offset:5px; }
-::selection { background:#dfb65c; color:#202c29; }
+a:focus-visible,button:focus-visible,select:focus-visible { outline:3px solid var(--hover-color); outline-offset:5px; }
+.dark a:focus-visible,.dark button:focus-visible,.dark select:focus-visible { outline-color:var(--dark-hover-color); }
+::selection { background:var(--text-color); color:var(--header-bg); }
+.dark ::selection { background:var(--dark-text-color); color:var(--dark-header-bg); }
 .error-page { min-height:50vh; padding:70px 12px; }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }
